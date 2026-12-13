@@ -34,7 +34,9 @@ function rateLimit(req, res, next) {
   next();
 }
 
-const SOURCES = new Set(["contact", "corematrix-landing"]);
+const SOURCES = new Set(["contact", "corematrix-landing", "respondralert-demo"]);
+export const DEMO_SECTORS = ["Company", "School", "Estate", "Logistics", "Hospital or clinic", "Government or NGO", "Other"];
+export const DEMO_TEAM_SIZES = ["1 to 10", "11 to 50", "51 to 200", "201 to 1,000", "Over 1,000"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const str = (v, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : undefined);
 
@@ -67,6 +69,24 @@ export function validateEnquiry(body) {
       term: str(body.utm?.term, 160),
     },
   };
+
+  // respondRalert demo request (tavewo.com/respondralert/demo): organisation,
+  // sector, contact person, phone OR email, and team size.
+  if (source === "respondralert-demo") {
+    const sector = str(body.sector, 60);
+    const teamSize = str(body.teamSize, 30);
+    if (!data.companyName) return { error: "Please enter the name of your organisation." };
+    if (!DEMO_SECTORS.includes(sector)) return { error: "Please choose your sector." };
+    if (!data.fullName) return { error: "Please enter the name of the contact person." };
+    if (!data.workEmail && !data.phoneNumber) return { error: "Please enter a phone number or an email address." };
+    if (data.workEmail && !EMAIL_RE.test(data.workEmail)) return { error: "Please enter a valid email address." };
+    if (data.phoneNumber && !isValidPhone(data.phoneNumber)) return { error: "Please enter a valid phone number, for example 0803 123 4567." };
+    if (!DEMO_TEAM_SIZES.includes(teamSize)) return { error: "Please choose your team size." };
+    if (!data.workEmail) delete data.workEmail;
+    data.projectType = "respondRalert demo";
+    data.message = [`Sector: ${sector}`, `Team size: ${teamSize}`, data.message ? `Note: ${data.message}` : ""].filter(Boolean).join("\n");
+    return { data };
+  }
 
   if (!data.fullName || !data.workEmail) return { error: "Please enter your name and email." };
   if (!EMAIL_RE.test(data.workEmail)) return { error: "Please enter a valid email address." };

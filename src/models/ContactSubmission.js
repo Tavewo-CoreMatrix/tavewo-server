@@ -4,13 +4,18 @@ const contactSchema = new mongoose.Schema(
   {
     fullName: { type: String, required: true, trim: true, maxlength: 120 },
     companyName: { type: String, trim: true, maxlength: 160 },
-    workEmail: { type: String, required: true, trim: true, lowercase: true, maxlength: 160 },
+    // A respondRalert demo request may give a phone number instead of an email.
+    workEmail: {
+      type: String, trim: true, lowercase: true, maxlength: 160,
+      required: function () { return this.source !== "respondralert-demo"; },
+    },
     phoneNumber: { type: String, trim: true, maxlength: 40 },
     projectType: { type: String, trim: true, maxlength: 120 },
     message: { type: String, trim: true, maxlength: 4000, default: "" },
 
-    // Where the enquiry came from: "contact" (Contact Us page) or
-    // "corematrix-landing" (the CoreMatrix ad landing page).
+    // Where the enquiry came from: "contact" (Contact Us page),
+    // "corematrix-landing" (the CoreMatrix ad landing page) or
+    // "respondralert-demo" (the respondRalert demo request form).
     source: { type: String, trim: true, default: "contact", index: true },
     consent: { type: Boolean, default: false },
 

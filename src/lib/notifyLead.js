@@ -20,6 +20,7 @@ import nodemailer from "nodemailer";
 const SOURCE_LABELS = {
   "corematrix-landing": "CoreMatrix landing page",
   contact: "Contact Us page",
+  "respondralert-demo": "respondRalert demo request",
 };
 
 let transporter;
